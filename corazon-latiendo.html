@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corazón Latiendo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0033 0%, #330066 50%, #1a0033 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .contenedor {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .heart-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* SVG del corazón */
+        svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.6));
+        }
+
+        /* Animación de latido */
+        @keyframes latido {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.15);
+            }
+            50% {
+                transform: scale(1);
+            }
+        }
+
+        /* Animación de brillo */
+        @keyframes brillo {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.6));
+            }
+            50% {
+                filter: drop-shadow(0 0 40px rgba(255, 105, 180, 1)) 
+                        drop-shadow(0 0 60px rgba(255, 20, 147, 0.8));
+            }
+        }
+
+        .heart {
+            animation: latido 1.5s ease-in-out infinite, brillo 1.5s ease-in-out infinite;
+        }
+
+        /* Partículas flotantes */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff1493;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0) translateX(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) translateX(var(--tx));
+            }
+        }
+
+        .particle.active {
+            animation: float-up 1.5s ease-out forwards;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 28px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .info {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        /* Respuesta a movimiento del ratón */
+        .heart-container:hover svg {
+            filter: drop-shadow(0 0 30px rgba(255, 20, 147, 1))
+                    drop-shadow(0 0 60px rgba(255, 105, 180, 0.8));
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .heart-container {
+                width: 150px;
+                height: 150px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+
+        /* Partículas de fondo */
+        .background-particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 105, 180, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas de fondo -->
+    <div id="background"></div>
+
+    <div class="contenedor">
+        <h1>❤️ Te amo</h1>
+        
+        <div class="heart-container">
+            <div class="particles" id="particles"></div>
+            <svg class="heart" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#ff1493;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ff69b4;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <path d="M50,90 C25,75 5,60 5,40 C5,25 15,15 25,15 C35,15 45,25 50,35 C55,25 65,15 75,15 C85,15 95,25 95,40 C95,60 75,75 50,90 Z" 
+                      fill="url(#heartGradient)" 
+                      stroke="#ff1493" 
+                      stroke-width="1"/>
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        // Crear partículas de fondo
+        function createBackgroundParticles() {
+            const background = document.getElementById('background');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'background-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 3 + 's';
+                background.appendChild(particle);
+            }
+        }
+
+        // Crear partículas al hacer clic
+        function createFloatingParticles(x, y) {
+            const container = document.getElementById('particles');
+            const heartContainer = document.querySelector('.heart-container');
+            const rect = heartContainer.getBoundingClientRect();
+            
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle active';
+                
+                const angle = (Math.PI * 2 * i) / 8;
+                const distance = 50;
+                const tx = Math.cos(angle) * distance;
+                
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.--tx = tx + 'px';
+                particle.style.setProperty('--tx', tx + 'px');
+                
+                container.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1500);
+            }
+        }
+
+        // Event listeners
+        document.querySelector('.heart').addEventListener('click', () => {
+            const rect = document.querySelector('.heart-container').getBoundingClientRect();
+            createFloatingParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        });
+
+        // Efecto al pasar el ratón
+        document.querySelector('.heart-container').addEventListener('mousemove', (e) => {
+            const heart = document.querySelector('svg.heart');
+            const rect = document.querySelector('.heart-container').getBoundingClientRect();
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            const rotateX = (mouseY - centerY) / 10;
+            const rotateY = (centerX - mouseX) / 10;
+            
+            heart.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        document.querySelector('.heart-container').addEventListener('mouseleave', () => {
+            document.querySelector('svg.heart').style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+        });
+
+        // Inicializar partículas de fondo
+        createBackgroundParticles();
+
+        // Mensajes alternativos al hacer clic
+        const mensajes = [
+            '❤️ Te amo',
+            '💕 Eres especial',
+            '💗 Te quiero',
+            '💞 Siempre',
+            '💘 Por siempre'
+        ];
+        let mensajeActual = 0;
+
+        document.querySelector('.heart').addEventListener('dblclick', () => {
+            mensajeActual = (mensajeActual + 1) % mensajes.length;
+            document.querySelector('h1').textContent = mensajes[mensajeActual];
+            createFloatingParticles();
+        });
+    </script>
+</body>
+</html>
